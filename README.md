@@ -52,5 +52,39 @@ A CSV file with columns appropriate to the analysis, or a JSON list of objects. 
 ## Copyright
 
 Copyright (c) 2026 S M Nazmuz Sakib. All rights reserved.
-Contact: 48468223+Sakibpedia@users.noreply.github.com
+Contact: sakibpedia@gmail.com
 Licensed under the MIT License — see [LICENSE](LICENSE).
+
+
+## Full desktop application (v2.0)
+
+This repository is a complete Windows desktop application, not just a command-line script.
+
+### Launch the GUI
+
+Run the `v2.0.0` EXE from Releases (or `python gui_app.py` from source). The app has
+three tabs:
+
+- **Results** — every field of the analysis report in a sortable table
+- **Chart** — a native chart of the main numeric series
+- **History / Cases** — every run stored in SQLite, plus saved case notes
+
+### Persistence
+
+Runs are stored in `finforensic-timeseries-anomaly-cases.db` (SQLite) through `finforensic_core.db.CaseStore`.
+The CLI accepts `--db` and `--case` so automated runs land in the same investigation file.
+
+### Machine learning
+
+A trained `IsolationForest` pipeline (`models/risk_model.joblib`) supplies an additional
+risk score alongside the deterministic analysis. It is trained offline on synthetic
+feature vectors, bundled with the EXE, and can be retrained with:
+
+```bash
+python train_model.py
+```
+
+### GUI screenshot
+
+![Desktop application](docs/gui.png)
+

@@ -7,3 +7,5 @@ dist/
 *.spec
 *.exe
 .env
+dist_v2/
+*.db

@@ -1,0 +1,5 @@
+date,amount,account,description,payee,to,from,name,counterparty,source,watch,value
+2026-01-01,1200,A,invoice 1,Acme Ltd,Acme Ltd,A,Acme Ltd,Acme Ltd,ledger,Acme Ltd,1200
+2026-01-02,-350,A,office supplies,Office Co,Office Co,A,Office Co,Office Co,bank,Other Ltd,-350
+2026-01-03,9800,B,deposit,B,B,A,Branch B,Branch B,bank,,9800
+2026-01-04,-9800,B,transfer out,C,C,B,Entity C,Entity C,ledger,,-9800

@@ -1,0 +1,10 @@
+{
+  "summary": "1 time anomalies",
+  "flagged": [
+    {
+      "index": 3,
+      "value": -9800.0,
+      "z": -2.99
+    }
+  ]
+}

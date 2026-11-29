@@ -1,0 +1,31 @@
+{
+  "rules": [
+    {
+      "id": "HIGH_VALUE",
+      "field": "amount",
+      "op": "gte",
+      "value": 10000,
+      "weight": 0.4,
+      "description": "Single transaction at or above 10,000"
+    },
+    {
+      "id": "NEAR_THRESHOLD",
+      "field": "amount",
+      "op": "between",
+      "value": [
+        8000,
+        9999.99
+      ],
+      "weight": 0.3,
+      "description": "Credit just below a common reporting threshold"
+    },
+    {
+      "id": "CASH_KEYWORD",
+      "field": "description",
+      "op": "contains",
+      "value": "cash",
+      "weight": 0.2,
+      "description": "Narrative mentions cash"
+    }
+  ]
+}

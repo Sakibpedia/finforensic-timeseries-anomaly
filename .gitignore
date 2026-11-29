@@ -9,3 +9,4 @@ dist/
 .env
 dist_v2/
 *.db
+dist_v3/

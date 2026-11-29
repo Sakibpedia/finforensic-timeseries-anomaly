@@ -28,6 +28,25 @@ CREATE TABLE IF NOT EXISTS findings (
     note TEXT NOT NULL,
     FOREIGN KEY(case_id) REFERENCES cases(id)
 );
+CREATE TABLE IF NOT EXISTS alerts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id INTEGER,
+    tool TEXT,
+    subject TEXT,
+    score REAL,
+    status TEXT NOT NULL DEFAULT 'new',
+    disposition TEXT NOT NULL DEFAULT '',
+    reviewer TEXT NOT NULL DEFAULT '',
+    created TEXT NOT NULL,
+    updated TEXT NOT NULL,
+    sla_due TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS audit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created TEXT NOT NULL,
+    action TEXT NOT NULL,
+    detail TEXT NOT NULL
+);
 """
 
 
@@ -89,6 +108,65 @@ class CaseStore:
             )
             conn.commit()
             return int(cur.lastrowid)
+
+    def audit(self, action: str, detail: str) -> None:
+        from datetime import datetime, timezone
+        with closing(self._connect()) as conn:
+            conn.execute(
+                "INSERT INTO audit(created, action, detail) VALUES(?,?,?)",
+                (datetime.now(timezone.utc).isoformat(), action, detail),
+            )
+            conn.commit()
+
+    def audit_log(self, limit: int = 100) -> list[tuple]:
+        with closing(self._connect()) as conn:
+            return conn.execute(
+                "SELECT created, action, detail FROM audit ORDER BY id DESC LIMIT ?", (limit,)
+            ).fetchall()
+
+    def create_alert(self, run_id: int | None, tool: str, subject: str, score: float,
+                     sla_hours: int = 24) -> int:
+        from datetime import datetime, timedelta, timezone
+        now = datetime.now(timezone.utc)
+        due = now + timedelta(hours=sla_hours)
+        with closing(self._connect()) as conn:
+            cur = conn.execute(
+                "INSERT INTO alerts(run_id,tool,subject,score,status,created,updated,sla_due) "
+                "VALUES(?,?,?,?,'new',?,?,?)",
+                (run_id, tool, subject, float(score), now.isoformat(), now.isoformat(), due.isoformat()),
+            )
+            conn.commit()
+            self.audit("alert_created", f"{subject} score={score}")
+            return int(cur.lastrowid)
+
+    def list_alerts(self, status: str | None = None, limit: int = 200) -> list[tuple]:
+        with closing(self._connect()) as conn:
+            if status:
+                return conn.execute(
+                    "SELECT id,subject,score,status,disposition,reviewer,sla_due FROM alerts "
+                    "WHERE status=? ORDER BY id DESC LIMIT ?", (status, limit)
+                ).fetchall()
+            return conn.execute(
+                "SELECT id,subject,score,status,disposition,reviewer,sla_due FROM alerts "
+                "ORDER BY id DESC LIMIT ?", (limit,)
+            ).fetchall()
+
+    def update_alert(self, alert_id: int, status: str, disposition: str = "", reviewer: str = "") -> None:
+        from datetime import datetime, timezone
+        if status not in {"new", "investigating", "escalated", "closed"}:
+            raise ValueError("invalid alert status")
+        with closing(self._connect()) as conn:
+            conn.execute(
+                "UPDATE alerts SET status=?, disposition=?, reviewer=?, updated=? WHERE id=?",
+                (status, disposition, reviewer, datetime.now(timezone.utc).isoformat(), alert_id),
+            )
+            conn.commit()
+            self.audit("alert_updated", f"#{alert_id} -> {status}")
+
+    def alert_stats(self) -> dict:
+        with closing(self._connect()) as conn:
+            rows = conn.execute("SELECT status, COUNT(*) FROM alerts GROUP BY status").fetchall()
+        return dict(rows)
 
     def export_case(self, case_id: int) -> dict:
         with closing(self._connect()) as conn:

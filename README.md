@@ -88,3 +88,34 @@ python train_model.py
 
 ![Desktop application](docs/gui.png)
 
+
+## Full desktop application (v3.0)
+
+Version 3 adds the workflow features professionals asked for. It supersedes v2.
+
+- **Configurable AML typologies** in `rules.json` (thresholds, operators, weights)
+- **Alert queue** with statuses (new / investigating / escalated / closed),
+  disposition, reviewer and SLA due time
+- **Explanations** that combine deterministic rule hits with the trained ML score
+- **Model monitoring** with Population Stability Index drift checks
+- **Audit log** of every run, alert change, case note and report draft
+- **Draft report** generator with a mandatory human-review disclaimer
+- **Synthetic scenario generator** for rule testing and training
+- **Native Tkinter GUI** with Results, Chart, Alert queue, Explanations,
+  History/Cases and Model monitoring tabs
+
+```powershell
+# GUI
+.\finforensic-timeseries-anomaly-gui.exe
+
+# CLI with everything enabled
+python cli.py --synthetic 200 --ml --alerts --drift --case "Weekly review" `
+  --report draft.html --output report.json
+```
+
+Custom rules (JSON list or `{"rules": [...]}`) can be supplied with `--rules rules.json`.
+
+![Desktop application v3](docs/gui.png)
+
+Copyright (c) 2026 S M Nazmuz Sakib. All rights reserved.
+Contact: sakibpedia@gmail.com
